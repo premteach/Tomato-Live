@@ -62,7 +62,26 @@ function createApp() {
   app.use('/api', rateLimit);
 
   app.get('/health', (req, res) => res.json({ status: 'ok' }));
-  app.get('/', (req, res) => res.json({ name: 'tomato-delivery-backend', docs: '/docs', openapi: '/openapi.json' }));
+  app.get('/', (req, res) => {
+    if (req.accepts(['html', 'json']) === 'json') {
+      return res.json({ name: 'tomato-delivery-backend', docs: '/docs', openapi: '/openapi.json' });
+    }
+    return res.type('html').send(`<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Tomato Live — Order Dispatch & Live Tracking Backend</title>
+<style>body{font-family:system-ui,sans-serif;margin:3rem auto;max-width:640px;padding:0 1rem;color:#1a1a1a}
+h1{font-size:1.6rem}.ok{color:#15803d;font-weight:600}a{color:#b91c1c}</style></head>
+<body><h1>Tomato Live</h1>
+<p>Order dispatch and live tracking backend. <span class="ok">Status: running</span></p>
+<p>This is an API service — there is no web frontend. The API is what gets tested.</p>
+<ul>
+<li><a href="/docs">API documentation (Swagger UI)</a></li>
+<li><a href="/openapi.json">OpenAPI spec</a></li>
+<li><a href="/health">Health check</a></li>
+</ul>
+<p>Order API, async dispatch worker, rider location ingestion, SSE live tracking with ETA,
+signed payment webhooks, and grounded AI support.</p>
+</body></html>`);
+  });
   app.get('/openapi.json', (req, res) => res.json(openapiSpec));
   app.get('/docs', (req, res) => res.type('html').send(swaggerHtml));
 
